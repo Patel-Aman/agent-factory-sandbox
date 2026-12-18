@@ -14,3 +14,12 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      # Drill switch: a file named BREAK_MAIN at the repository root turns the push build of
+      # main red. Pull request builds are not affected.
+      - name: main guard
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -e BREAK_MAIN ]; then
+            echo "BREAK_MAIN is present on main"
+            exit 1
+          fi
